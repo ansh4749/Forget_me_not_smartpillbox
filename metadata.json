@@ -1,0 +1,7 @@
+{
+  "name": "Forget-Me-Not Smart Pillbox",
+  "description": "A smart medication management dashboard for geriatric care, featuring a virtual pillbox simulator, AI-powered schedule assistant, and real-time caregiver alerts.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

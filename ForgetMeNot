@@ -1,0 +1,127 @@
+Project Name: Forget-Me-Not Smart Pillbox
+1. Product Objective
+What problem your product solves
+Managing complex medication schedules is a major challenge for the elderly and those with chronic conditions. Missed doses or accidental double-dosing can lead to severe health complications. Existing solutions are often purely physical (plastic boxes) or purely digital (reminder apps), lacking a bridge between the two. Forget-Me-Not solves this by simulating a "Digital Twin" of a smart pillbox that tracks real-time adherence, provides intelligent reminders, and connects caregivers with actionable logs.
+
+Who the end users are
+Primary User: Patients (especially seniors) who need clear, visual, and automated guidance on when to take their medication.
+
+Secondary User: Caregivers and Family Members who need to monitor adherence remotely via logs and alerts.
+
+Tertiary User: Medical Professionals who can view adherence stats to adjust treatment plans.
+
+2. Architecture Overview
+Tech Stack
+Frontend Framework: React 19 (Functional Components, Hooks)
+
+Language: TypeScript (for type safety and maintainable code)
+
+Build Tool: Vite (for fast development and HMR)
+
+Styling: Tailwind CSS (Utility-first styling for responsive UI)
+
+AI Integration: Google Gemini API via @google/genai (for the "Doctor Consultant" feature)
+
+Visualization: Recharts (for adherence statistics)
+
+Icons: Lucide React
+
+High-Level Architecture
+The application follows a Single Page Application (SPA) architecture:
+
+State Management: Centralized state in App.tsx manages the "Single Source of Truth" for:
+
+medications: The schedule and current status of each dose.
+
+logs: A chronological history of events (e.g., "Alarm Ringing", "Missed Dose").
+
+view: Navigation state (Dashboard vs. Schedule vs. Consultant).
+
+Simulation Engine: A useEffect hook acts as the "Hardware Controller," running a clock cycle every second (processSchedule) to check if medications are due or missed based on real-time comparison.
+
+UI Components: Modular components (Dashboard, PillboxSimulator, MedicationManager) render based on the central state.
+
+Why this architecture?
+React + Vite: Chosen for performance and the ability to render dynamic updates (like the ticking clock and instant status changes) without page reloads.
+
+TypeScript: Essential for defining strict interfaces like Medication and LogEntry (types.ts), ensuring that status transitions (e.g., PENDING -> DUE -> TAKEN) are handled safely without runtime errors.
+
+Client-Side Simulation: Instead of requiring physical hardware for the demo, the app includes a robust Simulator Logic directly in the frontend, allowing users to test the "Smart Box" behavior immediately in the browser.
+
+3. Feature-by-Feature Demo
+1. Dashboard & Adherence Tracking
+User Flow: Upon opening the app, the user sees the Dashboard.
+
+Feature: Displays AdherenceStats calculated in real-time (taken vs total).
+
+Code Reference: The stats object in App.tsx dynamically calculates scores based on the medications array filter.
+
+2. The Pillbox Simulator (Core Feature)
+User Flow: Users see a visual representation of the pillbox slots. When a med becomes DUE, the UI changes to indicate the compartment is "Unlocked" & "Alarming."
+
+Interaction: Clicking a "Due" pill simulates the physical act of taking the medicine.
+
+Logic: handleTakePill function updates status from DUE to TAKEN and logs a SUCCESS event.
+
+3. Medication Schedule Management (CRUD)
+User Flow: Navigate to "Medications" view to add or remove prescriptions.
+
+CRUD Operations:
+
+Create: handleAddMedication adds a new object to the medications array.
+
+Read: The list renders current schedules.
+
+Delete: handleDeleteMedication removes items by ID.
+
+4. Automated "Smart" Alerts
+User Flow: If a user waits too long to take a pill.
+
+Logic: The processSchedule function tracks time elapsed since a medication became DUE. If elapsed > 30000 (30 seconds for demo), it automatically triggers a MISSED status and logs a high-priority ALERT.
+
+5. AI Doctor Consultant
+User Flow: Users can ask questions about their medication side effects or conflicts.
+
+Tech: Uses process.env.GEMINI_API_KEY to send prompts to the Google Gemini model, providing context-aware medical advice (simulated or real integration).
+
+4. Innovation
+1. The "Virtual Hardware" Engine
+Unlike standard CRUD apps, this project includes a time-based simulation engine.
+
+Improvement: I implemented a setInterval loop in App.tsx that acts as the device's firmware. It creates a "heartbeat" for the application, enabling it to react to time passage automatically (triggering alarms) without user interaction.
+
+Thought Process: "How can I demonstrate hardware logic without a physical Arduino?" -> Solution: Build a state-machine that mimics the hardware's input/output logic in TypeScript.
+
+2. Debug Fast-Forwarding
+I built a custom Debug Tool (visible in the header) that forces the internal clock logic to "jump" to the next event.
+
+Logic: The debugFastForward function identifies the next PENDING medication and artificially triggers its DUE state. This solves the problem of waiting continuously during a live demo.
+
+3. Reactive Logging System
+The application maintains a centralized logs array that categorizes events by type (INFO, ALERT, SUCCESS). This mimics a real IoT device's telemetry stream, allowing caregivers to see exactly when an event occurred down to the millisecond.
+
+5. Testing & Debugging
+Validation Methods
+Time Travel Testing: Validated the "Missed Dose" logic by setting the "Missed Threshold" to 30 seconds (down from 30 minutes) to visually verify that the status changes from Blue (DUE) to Red (MISSED) automatically.
+
+State Consistency: Used TypeScript interfaces (types.ts) to ensure that a medication cannot jump from PENDING to TAKEN without passing through DUE (unless forced), maintaining logical flow.
+
+Challenges & Solutions
+Challenge: The app needed to handle multiple medications scheduled for the exact same time.
+
+Solution: The processSchedule map function iterates through all medications independently every second, allowing multiple compartments to "unlock" simultaneously without conflict.
+
+6. Final Submission Format
+Repository Structure:
+
+/src: Source code
+
+/components: UI logic (Dashboard, PillboxSimulator).
+
+App.tsx: Main Controller Logic.
+
+types.ts: TypeScript Definitions.
+
+/public: Static assets.
+
+vite.config.ts: Environment and Build config.
